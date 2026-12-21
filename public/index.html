@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f1a" />
+  <meta name="description" content="Nearby - share video instantly with people on your Wi-Fi using WebRTC and QR pairing." />
+  <title>Nearby — Video sharing over Wi-Fi</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M25 21l20 11-20 11z' fill='white'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app" id="app" data-view="home">
+    <!-- ============================= Header ============================= -->
+    <header class="topbar">
+      <a class="brand" href="#home" id="brandLink" aria-label="Nearby home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/>
+            <path d="M10 10.5v3l3 1.5"/>
+          </svg>
+        </span>
+        <span class="brand-name">Nearby</span>
+        <span class="brand-tag">Wi-Fi video sharing</span>
+      </a>
+      <div class="topbar-right">
+        <span class="pill pill-ok" id="connPill" title="Connection status">
+          <span class="dot"></span><span id="connText">Wi-Fi ready</span>
+        </span>
+        <button class="btn btn-ghost btn-sm" id="btnSettings" type="button" title="Settings">Settings</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- ============================= HOME ============================= -->
+      <section class="view view-home" id="view-home">
+        <div class="hero">
+          <div class="hero-copy">
+            <span class="eyebrow">Connection mode: <strong>Wi-Fi</strong></span>
+            <h1>Share video with the people <span class="grad">right next to you.</span></h1>
+            <p class="lead">
+              Open a room, show the QR code, and everyone on the same Wi-Fi joins in one tap.
+              Video streams browser-to-browser with WebRTC — nothing is uploaded to a server.
+            </p>
+            <div class="hero-actions">
+              <button class="btn btn-primary btn-lg" id="btnCreate" type="button">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                Create room
+              </button>
+              <button class="btn btn-secondary btn-lg" id="btnScan" type="button">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M3 12h18"/></svg>
+                Scan QR code
+              </button>
+            </div>
+            <div class="hero-features">
+              <div class="feature"><span class="feature-ico">🔒</span><div><strong>Peer-to-peer</strong><small>Media stays on your LAN</small></div></div>
+              <div class="feature"><span class="feature-ico">⚡</span><div><strong>Low latency</strong><small>Direct WebRTC streams</small></div></div>
+              <div class="feature"><span class="feature-ico">📱</span><div><strong>Works on phones</strong><small>Scan QR, join in seconds</small></div></div>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orb orb-a"></div>
+            <div class="orb orb-b"></div>
+            <div class="mock-card">
+              <div class="mock-screen">
+                <div class="mock-play"></div>
+                <div class="mock-live"><span></span>LIVE</div>
+              </div>
+              <div class="mock-meta">
+                <div class="mock-line w60"></div>
+                <div class="mock-line w40"></div>
+              </div>
+              <div class="mock-avatars"><span></span><span></span><span></span><em>+3 nearby</em></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="join-row">
+          <div class="card join-card">
+            <h3>Join with a room code</h3>
+            <p class="muted">Type the 6-character code shown on the host's screen.</p>
+            <form id="joinForm" class="join-form" autocomplete="off">
+              <input id="joinCodeInput" class="code-input" type="text" inputmode="text" maxlength="7" placeholder="ABC123" aria-label="Room code" />
+              <button class="btn btn-primary" type="submit">Join room</button>
+            </form>
+          </div>
+          <div class="card steps-card">
+            <h3>How it works</h3>
+            <ol class="steps">
+              <li><span>1</span><div><strong>Host creates a room</strong><small>A QR code and a 6-letter room code appear.</small></div></li>
+              <li><span>2</span><div><strong>Others scan the QR</strong><small>Make sure everyone is on the same Wi-Fi network.</small></div></li>
+              <li><span>3</span><div><strong>Share video instantly</strong><small>Screen, camera, video link or local file — peer-to-peer.</small></div></li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="lan-banner" id="lanBanner">
+          <div class="lan-banner-ico">📡</div>
+          <div class="lan-banner-text">
+            <strong>Put phones on the same Wi-Fi</strong>
+            <span id="lanBannerText">Open the network address on other devices:</span>
+          </div>
+          <div class="lan-urls" id="lanUrls"><span class="muted">Checking network…</span></div>
+        </div>
+      </section>
+
+      <!-- ============================= ROOM ============================= -->
+      <section class="view view-room" id="view-room" hidden>
+        <div class="room-layout">
+          <!-- Left: video stage -->
+          <div class="stage-col">
+            <div class="room-head">
+              <div class="room-title">
+                <span class="eyebrow">Room</span>
+                <div class="room-code-row">
+                  <button class="room-code" id="roomCodeBtn" type="button" title="Click to copy room code">
+                    <span id="roomCodeText">------</span>
+                  </button>
+                  <span class="copy-hint" id="copyHint"></span>
+                </div>
+              </div>
+              <div class="room-actions">
+                <button class="btn btn-ghost btn-sm" id="btnShareBar" type="button">Share</button>
+                <button class="btn btn-danger btn-sm" id="btnLeave" type="button">Leave</button>
+              </div>
+            </div>
+
+            <!-- Stage: remote streams -->
+            <div class="stage" id="stage">
+              <div class="stage-empty" id="stageEmpty">
+                <div class="stage-empty-ico">
+                  <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l5-3v10l-5-3"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg>
+                </div>
+                <h3>Nothing is being shared yet</h3>
+                <p class="muted">Press <strong>Share</strong> to stream your screen, camera, a local video or a direct video link.</p>
+              </div>
+            </div>
+
+            <!-- Self preview -->
+            <div class="self-preview" id="selfPreview" hidden>
+              <video id="selfVideo" autoplay playsinline muted></video>
+              <div class="self-label"><span class="dot dot-live"></span> You are sharing</div>
+              <div class="self-bar">
+                <span id="selfInfo">—</span>
+                <button class="btn btn-danger btn-xs" id="btnStopShare" type="button">Stop sharing</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right sidebar -->
+          <aside class="side-col">
+            <div class="tabs" role="tablist">
+              <button class="tab active" data-tab="people" role="tab" aria-selected="true">People <span class="count" id="peopleCount">0</span></button>
+              <button class="tab" data-tab="chat" role="tab" aria-selected="false">Chat <span class="count" id="chatCount">0</span></button>
+            </div>
+
+            <div class="tab-panel" id="tab-people">
+              <div class="qr-panel" id="qrPanel">
+                <div class="qr-box">
+                  <canvas id="qrCanvas" width="240" height="240" aria-label="Invite QR code"></canvas>
+                  <button class="btn btn-ghost btn-xs qr-refresh" id="btnRefreshQr" type="button" title="Show the QR code">Show QR</button>
+                </div>
+                <div class="qr-meta">
+                  <strong>Invite via QR</strong>
+                  <small id="qrUrl">—</small>
+                  <button class="btn btn-ghost btn-xs" id="btnCopyLink" type="button">Copy invite link</button>
+                </div>
+              </div>
+              <div class="net-panel">
+                <span class="pill" id="netPill">Network: waiting…</span>
+                <span class="pill pill-muted" id="transportPill">Transport: —</span>
+              </div>
+              <ul class="people-list" id="peopleList"></ul>
+              <p class="muted small side-note">Everyone here is on <strong>Wi-Fi</strong>. Streams connect directly between browsers.</p>
+            </div>
+
+            <div class="tab-panel" id="tab-chat" hidden>
+              <div class="chat-feed" id="chatFeed"></div>
+              <form class="chat-form" id="chatForm" autocomplete="off">
+                <input id="chatInput" type="text" maxlength="500" placeholder="Message everyone in the room…" />
+                <button class="btn btn-primary btn-sm" type="submit">Send</button>
+              </form>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Nearby · WebRTC over Wi-Fi · No cloud, no uploads.</span>
+    </footer>
+  </div>
+
+  <!-- ============================= Join via QR / code overlay ============================= -->
+  <div class="overlay" id="joinOverlay" hidden>
+    <div class="modal modal-narrow">
+      <button class="modal-close" data-close="joinOverlay" type="button" aria-label="Close">×</button>
+      <div class="modal-head">
+        <h2>Join a Nearby room</h2>
+        <p class="muted" id="joinOverlaySub">Scan the host's QR code or type the room code.</p>
+      </div>
+      <div class="scanner" id="scannerBox">
+        <video id="scannerVideo" playsinline muted></video>
+        <div class="scanner-frame"></div>
+        <div class="scanner-msg" id="scannerMsg">Starting camera…</div>
+      </div>
+      <div class="or-divider"><span>or enter the code</span></div>
+      <form id="joinOverlayForm" class="join-form" autocomplete="off">
+        <input id="joinOverlayCode" class="code-input" type="text" maxlength="7" placeholder="ABC123" aria-label="Room code" />
+        <button class="btn btn-primary" type="submit">Join</button>
+      </form>
+      <div class="modal-foot">
+        <label class="field-inline">
+          <span>Your name</span>
+          <input id="joinName" type="text" maxlength="24" placeholder="e.g. Alex" />
+        </label>
+        <button class="btn btn-ghost btn-sm" id="btnCamSwitch" type="button">Switch camera</button>
+      </div>
+      <p class="form-error" id="joinError" hidden></p>
+    </div>
+  </div>
+
+  <!-- ============================= Share picker overlay ============================= -->
+  <div class="overlay" id="shareOverlay" hidden>
+    <div class="modal">
+      <button class="modal-close" data-close="shareOverlay" type="button" aria-label="Close">×</button>
+      <div class="modal-head">
+        <h2>Share video with the room</h2>
+        <p class="muted">Pick what you want everyone on the Wi-Fi to see.</p>
+      </div>
+
+      <div class="share-grid">
+        <button class="share-option" id="optScreen" type="button">
+          <span class="share-ico">🖥️</span>
+          <strong>Share screen</strong>
+          <small>Tab, window or the whole desktop with audio when your browser allows it.</small>
+        </button>
+        <button class="share-option" id="optCamera" type="button">
+          <span class="share-ico">🎥</span>
+          <strong>Camera</strong>
+          <small>Live webcam or microphone — great for a quick call across the room.</small>
+        </button>
+        <button class="share-option" id="optFile" type="button">
+          <span class="share-ico">🎞️</span>
+          <strong>Video file</strong>
+          <small>Pick an MP4 / WebM from this device and stream it to the room.</small>
+        </button>
+        <button class="share-option" id="optLink" type="button">
+          <span class="share-ico">🔗</span>
+          <strong>Direct video link</strong>
+          <small>Paste a direct .mp4 / .webm / .m3u8 URL the host can reach.</small>
+        </button>
+      </div>
+
+      <input id="fileInput" type="file" accept="video/*" hidden />
+      <form id="linkForm" class="link-form" autocomplete="off" hidden>
+        <input id="linkInput" type="url" placeholder="https://example.com/clip.mp4" required />
+        <button class="btn btn-primary" type="submit">Share link</button>
+        <p class="muted small">The video is fetched by the host and sent peer-to-peer to everyone in the room.</p>
+      </form>
+      <p class="form-error" id="shareError" hidden></p>
+    </div>
+  </div>
+
+  <!-- ============================= Settings overlay ============================= -->
+  <div class="overlay" id="settingsOverlay" hidden>
+    <div class="modal modal-narrow">
+      <button class="modal-close" data-close="settingsOverlay" type="button" aria-label="Close">×</button>
+      <div class="modal-head">
+        <h2>Settings</h2>
+        <p class="muted">Tune quality and connectivity for your Wi-Fi network.</p>
+      </div>
+      <div class="settings-group">
+        <label class="field">
+          <span>Display name</span>
+          <input id="settingName" type="text" maxlength="24" placeholder="Guest" />
+        </label>
+        <label class="field">
+          <span>Stream quality</span>
+          <select id="settingQuality">
+            <option value="low">Low — 360p · 500 kbps</option>
+            <option value="medium">Medium — 540p · 1 Mbps</option>
+            <option value="high">High — 720p · 2 Mbps</option>
+            <option value="hd">HD — 1080p · 3.5 Mbps</option>
+          </select>
+        </label>
+      </div>
+      <div class="settings-group">
+        <label class="toggle">
+          <input id="settingCamera" type="checkbox" checked />
+          <span class="toggle-track"></span>
+          <span><strong>Camera enabled</strong><small>Allows joining with your camera and scanning QR codes.</small></span>
+        </label>
+        <label class="toggle">
+          <input id="settingMic" type="checkbox" checked />
+          <span class="toggle-track"></span>
+          <span><strong>Microphone enabled</strong><small>Required for camera sharing with voice.</small></span>
+        </label>
+      </div>
+      <div class="settings-group">
+        <label class="field">
+          <span>TURN server URL <small class="muted">(optional, e.g. turn:turn.example.com:3478)</small></span>
+          <input id="settingTurnUrl" type="text" placeholder="Leave empty to use direct + STUN" />
+        </label>
+        <div class="field-row">
+          <label class="field"><span>Username</span><input id="settingTurnUser" type="text" placeholder="optional" /></label>
+          <label class="field"><span>Credential</span><input id="settingTurnPass" type="text" placeholder="optional" /></label>
+        </div>
+        <p class="muted small">A STUN server is used by default. Add TURN only if peers can't connect directly on your network.</p>
+      </div>
+      <div class="settings-foot">
+        <button class="btn btn-ghost btn-sm" id="btnResetSettings" type="button">Reset defaults</button>
+        <button class="btn btn-primary" data-close="settingsOverlay" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================= Chat lightbox ============================= -->
+  <div class="overlay" id="viewerOverlay" hidden>
+    <div class="viewer">
+      <button class="modal-close viewer-close" data-close="viewerOverlay" type="button" aria-label="Close">×</button>
+      <div class="viewer-head">
+        <span class="live-tag"><span class="dot dot-live"></span>LIVE</span>
+        <strong id="viewerTitle">Stream</strong>
+        <span class="muted" id="viewerMeta"></span>
+      </div>
+      <video id="viewerVideo" autoplay playsinline controls></video>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <!-- Scanner libraries (loaded on demand for QR scanning) -->
+  <script src="vendor/qrcode.js"></script>
+  <script src="js/toast.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/scanner.js"></script>
+  <script src="js/webrtc.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

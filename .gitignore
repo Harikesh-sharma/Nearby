@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Local test artifacts / screenshots
+qa/
+*.log
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Local env overrides
+.env
+.env.*
